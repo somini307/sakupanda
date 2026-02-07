@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+
+  <title>질문 있어</title>
+
+  <!-- 공유용 미리보기 -->
+  <meta property="og:title" content="들어와봐" />
+  <meta property="og:description" content="빨랑 눌러봐." />
+  <meta property="og:image" content="saku.png" />
+
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      background: linear-gradient(135deg, #f7b6c8, #fbe0e6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: sans-serif;
+    }
+
+    .card {
+      background: transparent;
+      padding: 40px 60px 60px;
+      text-align: center;
+    }
+
+    /* 질문 문구 */
+    h1 {
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    /* 사진 (문구 바로 아래) */
+    .popup {
+      width: 280px;
+      margin: 15px auto 0;
+      opacity: 0;
+      transform: scale(0.3);
+      transition: all 0.4s ease;
+      display: block;
+      pointer-events: none;
+    }
+
+    .popup.show {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* 버튼 영역 */
+    .buttons {
+      width: 400px;
+      height: 140px;
+      margin: 30px auto 0;
+      position: relative;
+    }
+
+    /* 버튼 공통 (크기·모양 고정) */
+    button {
+      width: 110px;
+      height: 52px;
+      padding: 0;
+      font-size: 18px;
+      border-radius: 25px;
+      border: none;
+      cursor: pointer;
+      background: white;
+      color: black;
+      position: absolute;
+    }
+
+    /* 초기 대칭 위치 */
+    #yes {
+      left: 40px;
+      top: 44px;
+    }
+
+    #no {
+      right: 40px;
+      top: 44px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1 id="question">두쫀쿠 사줄래?</h1>
+
+    <img src="photo.png" class="popup" id="popup">
+
+    <div class="buttons" id="area">
+      <button id="yes">응</button>
+      <button id="no">아니오</button>
+    </div>
+  </div>
+
+  <script>
+    const yes = document.getElementById("yes");
+    const no = document.getElementById("no");
+    const popup = document.getElementById("popup");
+    const question = document.getElementById("question");
+    const area = document.getElementById("area");
+
+    /* 응 클릭 */
+    yes.onclick = () => {
+      question.innerText = "누나 고마워요༘⋆₊˚ෆ";
+      popup.classList.add("show");
+    };
+
+    /* 아니오 버튼: 자연스럽게 도망 */
+    area.addEventListener("mousemove", (e) => {
+      const areaRect = area.getBoundingClientRect();
+
+      // 마우스 좌표 (area 기준)
+      const mouseX = e.clientX - areaRect.left;
+      const mouseY = e.clientY - areaRect.top;
+
+      // 버튼 중심 (area 기준)
+      const noCenterX = no.offsetLeft + no.offsetWidth / 2;
+      const noCenterY = no.offsetTop + no.offsetHeight / 2;
+
+      const dx = noCenterX - mouseX;
+      const dy = noCenterY - mouseY;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      const triggerDistance = 100; // 접근 감지 거리
+      const speed = 10;            // 도망 속도
+
+      if (distance < triggerDistance) {
+        const vx = dx / distance;
+        const vy = dy / distance;
+
+        let newLeft = no.offsetLeft + vx * speed;
+        let newTop  = no.offsetTop  + vy * speed;
+
+        // 버튼 영역 밖으로 못 나가게 제한
+        newLeft = Math.max(0, Math.min(area.clientWidth  - no.offsetWidth,  newLeft));
+        newTop  = Math.max(0, Math.min(area.clientHeight - no.offsetHeight, newTop));
+
+        no.style.left = newLeft + "px";
+        no.style.top  = newTop  + "px";
+      }
+    });
+  </script>
+
+</body>
+</html>
